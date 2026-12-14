@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tridea Creative Site</title>
+<link rel="icon" href="media/tridea-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  /* Projection tunnel: scroll flies a camera through dark space from screen to screen; each screen melts open as you enter it. A thin edit timeline runs along the bottom. */
+  --bg:#060606; --panel:#131211; --ink:#F2EFE9; --mute:#A39E95; --line:#2A2826; --accent:#FF5A2C;
+  --display:'Anton',Impact,'Arial Narrow',sans-serif;
+  --body:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --gutter:clamp(18px,4vw,56px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;padding-bottom:48px;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance}
+.mark{display:block;height:0}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 20px;padding:8px var(--gutter);background:linear-gradient(rgba(6,6,6,.96) 0,rgba(6,6,6,.9) 68%,rgba(6,6,6,0))}
+.logo{display:block;padding:14px 0}
+.logo img{display:block;height:clamp(17px,1.6vw,21px);width:auto}
+.nav nav{display:flex;flex-wrap:wrap;gap:0 22px}
+.nav nav a{font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:14px 0}
+.nav a:hover{color:var(--accent)}
+
+/* stage */
+.stage{position:relative;min-height:780vh}
+.stage .mark{position:absolute;left:0}
+.view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--bg)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fallback{position:absolute;inset:0;background:radial-gradient(60% 55% at 28% 38%,#4a2a18 0,transparent 70%),radial-gradient(55% 60% at 78% 68%,#18222c 0,transparent 70%),#0d0c0b}
+.scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(6,6,6,.35),rgba(6,6,6,0) 30%,rgba(6,6,6,0) 45%,rgba(6,6,6,.85))}
+.ph{position:absolute;top:76px;right:var(--gutter);font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--mute);border:1px solid var(--line);padding:6px 10px;background:rgba(6,6,6,.5)}
+.block{position:absolute;left:0;right:0;bottom:0;padding:0 var(--gutter) 84px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 40px;will-change:opacity,transform}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.big{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.92;letter-spacing:.005em}
+h1.big{font-size:clamp(60px,13vw,196px)}
+.block h2.big{font-size:clamp(46px,9.5vw,148px)}
+.lede{margin-top:20px;max-width:34ch;color:#DAD5CC;font-size:clamp(16px,1.5vw,19px)}
+.main{flex:999 1 480px;min-width:0}
+.side{flex:1 1 280px;min-width:0}
+.list-h{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding-bottom:10px;border-bottom:1px solid var(--line)}
+.list a{display:flex;gap:14px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line);color:#CFCAC1}
+.list a:hover{color:var(--ink)}
+.list a::before{content:'';flex:none;width:6px;height:6px;background:var(--accent);transform:translateY(-2px)}
+.hint{margin-top:18px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#CFCAC1}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:18px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#DAD5CC}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border:1px solid var(--ink);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;background:rgba(6,6,6,.35)}
+.btn:hover{background:var(--accent);border-color:var(--accent);color:#0A0A0A}
+
+.studio-lead{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.95;font-size:clamp(40px,7vw,104px);margin-bottom:clamp(22px,3vw,36px)}
+.studio-lead em{font-style:normal;color:var(--accent)}
+.studio-copy{max-width:52ch;font-size:clamp(17px,1.5vw,21px);line-height:1.5;color:#DAD5CC}
+.onset{margin:clamp(48px,7vw,96px) calc(var(--gutter)*-1) 0;overflow:hidden}
+.onset-h{display:flex;justify-content:space-between;gap:20px;padding:0 var(--gutter) 14px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.onset-h b{color:var(--accent);font-weight:400}
+.reel{display:flex;gap:10px;width:max-content;animation:roll 90s linear infinite}
+.onset:hover .reel{animation-play-state:paused}
+.reel img{display:block;height:clamp(200px,26vw,360px);width:auto;flex:0 0 auto;filter:grayscale(.15);transition:filter .3s}
+.reel img:hover{filter:none}
+@keyframes roll{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.reel{animation:none}.onset{overflow-x:auto}}
+/* sheets */
+.sheet{position:relative;background:var(--bg);padding:clamp(64px,9vw,128px) var(--gutter);border-top:1px solid var(--line)}
+.sheet-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px;margin-bottom:clamp(28px,4vw,56px)}
+.sheet-h h2{font-size:clamp(44px,8vw,120px)}
+.sheet-h p{max-width:44ch;color:#CFCAC1}
+.grid{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:36px 24px}
+.card{display:flex;flex-direction:column;gap:12px;min-width:0}
+.thumb{aspect-ratio:16/9;border:1px solid var(--line);background:radial-gradient(60% 55% at 28% 38%,var(--t1) 0,transparent 70%),radial-gradient(55% 60% at 78% 68%,var(--t2) 0,transparent 70%),#0d0c0b}
+.thumb.portrait{aspect-ratio:4/5}
+.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.card h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:28px;line-height:1.02;letter-spacing:.01em}
+.card .m{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+a.card:hover h3{color:var(--accent)}
+.tag{align-self:flex-start;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);padding:3px 8px}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;padding:16px 0;border-top:1px solid var(--line)}
+.row b{font-weight:600}
+.row span{color:var(--mute)}
+.clients{--lb:clamp(46px,5.4vw,78px);list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,19vw,250px),1fr));gap:1px;padding:1px}
+.clients li{outline:1px solid var(--line);display:flex;align-items:center;justify-content:center;min-height:clamp(112px,13vw,176px);padding:20px 14px;min-width:0}
+.clients img{display:block;max-width:86%;height:auto;opacity:.78;transition:opacity .25s}
+.clients li:hover img{opacity:1}
+.clients .txt span{font-family:var(--display);text-transform:uppercase;font-size:clamp(22px,2.6vw,36px);line-height:1;letter-spacing:.02em;color:#CFCAC1}
+.contact{display:flex;flex-wrap:wrap;gap:36px 64px}
+.contact > div{flex:1 1 240px;min-width:0}
+.contact .k{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.contact a{display:inline-block;padding:10px 0}
+.contact a:hover{color:var(--accent)}
+.mail{font-family:var(--display);text-transform:uppercase;font-size:clamp(28px,5vw,64px);line-height:1;overflow-wrap:anywhere}
+.small{font-size:13px;color:var(--mute)}
+
+/* art: a quieter room, works hung like pieces on a wall */
+.gallery{background:#0B0A09;padding-top:clamp(88px,12vw,176px);padding-bottom:clamp(88px,12vw,176px)}
+.work{margin:0;min-width:0}
+.work .frame{background:#000;border:1px solid var(--line);overflow:hidden}
+.work .frame video{width:100%;height:100%;object-fit:cover;display:block}
+.work figcaption{display:flex;flex-wrap:wrap;gap:18px 56px;justify-content:space-between;align-items:flex-start;padding-top:18px}
+.work .label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.work h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(30px,4vw,56px);line-height:1;letter-spacing:.01em}
+.work .label span{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.awards{list-style:none;flex:1 1 320px;max-width:560px;min-width:0}
+.awards li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
+.awards li:last-child{border-bottom:1px solid var(--line)}
+.awards b{font-weight:600}
+.awards span{color:var(--mute)}
+.pair{display:flex;flex-wrap:wrap;align-items:flex-start;gap:clamp(40px,6vw,96px) clamp(24px,5vw,72px);margin-top:clamp(64px,9vw,128px)}
+.pair .wide{flex:0 1 72%;margin-left:auto}
+.pair .work h3{font-size:clamp(26px,3vw,40px)}
+.more{margin-top:clamp(56px,8vw,104px)}
+@media (max-width:700px){.pair .wide{flex-basis:100%}}
+
+.sign{display:block;width:min(100%,920px);height:auto;margin-top:clamp(72px,10vw,140px);opacity:.92}
+/* reels: one phone frame, the reels play mixed */
+.reels{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:clamp(40px,7vw,120px)}
+.reels-copy{flex:1 1 320px;max-width:520px;min-width:0}
+.reels-copy h2{font-size:clamp(44px,8vw,120px);margin-bottom:22px}
+.reels-copy p{color:#CFCAC1;max-width:40ch}
+.reels-for{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.reels-for li{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);padding:8px 12px}
+.phone{flex:0 0 auto;width:min(340px,72vw);aspect-ratio:9/16;border-radius:30px;padding:10px;background:#111;border:1px solid var(--line);box-shadow:0 40px 90px rgba(0,0,0,.6);margin-inline:auto}
+.phone video{width:100%;height:100%;object-fit:cover;display:block;border-radius:21px;background:#000}
+
+/* timeline bar */
+.tl{position:fixed;left:0;right:0;bottom:0;z-index:60;height:48px;display:flex;align-items:center;gap:16px;padding:0 var(--gutter);background:rgba(6,6,6,.92);border-top:1px solid var(--line);font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+.tl .tc{color:var(--accent);flex:none}
+.tl .track{position:relative;flex:1 1 auto;height:20px;min-width:0}
+.tl .track::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:var(--line)}
+.tl .tick{position:absolute;top:4px;width:1px;height:12px;background:#6B665E}
+.tl .head{position:absolute;top:0;left:0;width:2px;height:20px;background:var(--accent);will-change:transform}
+.tl .head::before{content:"";position:absolute;left:-4px;top:-3px;border:5px solid transparent;border-top-color:var(--accent)}
+.tl .name{flex:none;max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase;letter-spacing:.1em;color:#CFCAC1}
+
+@media (max-width:560px){.nav nav{gap:0 13px}.nav nav a{font-size:11px;letter-spacing:.1em;padding:10px 0}.ph{top:104px}.side{display:none}}
+@media (max-width:640px){.clients{--lb:27px;grid-template-columns:repeat(3,1fr)}.clients li{min-height:68px;padding:10px 6px}.clients img{max-width:82%}.clients .txt span{font-size:15px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="#top" aria-label="Tridea Creative Media"><img src="media/tridea-wordmark.svg" alt="TRIDEA"></a>
+  <nav aria-label="Sections">
+    <a href="#series">Series</a>
+    <a href="#films">Films</a>
+    <a href="#reels">Reels</a>
+    <a href="#art">Art</a>
+    <a href="#studio">Studio</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+<div class="stage" id="stage">
+  <span class="mark" id="top" data-name="Opening" data-stop="0"></span>
+  <div class="view" id="view">
+    <div class="fallback" aria-hidden="true"></div>
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="scrim"></div>
+    <div id="blocks">
+      <div class="block" data-b="0">
+        <div class="main">
+          <div class="eyebrow">Istanbul · Since 2004</div>
+          <h1 class="big">Made to be watched.</h1>
+          <p class="lede">Documentary series, films and AI production from one studio.</p>
+          <div class="hint">Scroll to step inside ↓</div>
+        </div>
+        <div class="side">
+          <div class="list-h">Now showing</div>
+          <div class="list" id="nowShowing"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<span class="mark" id="films" data-name="Films"></span>
+<section class="sheet">
+  <div class="sheet-h">
+    <h2 class="big">Films</h2>
+    <p>Commercials, campaign films and branded series.</p>
+  </div>
+  <div class="grid" id="filmGrid"></div>
+</section>
+
+<span class="mark" id="reels" data-name="Reels"></span>
+<section class="sheet reels">
+  <div class="reels-copy">
+    <h2 class="big">Reels</h2>
+    <p>Vertical stories for the feed: product moments, service films and social series, shot and cut for the phone.</p>
+    <ul class="reels-for"><li>İGA Pass</li><li>Unifree Duty Free</li></ul>
+  </div>
+  <div class="phone"><video muted loop playsinline autoplay preload="metadata" src="media/reels.mp4"></video></div>
+</section>
+
+<span class="mark" id="art" data-name="Art"></span>
+<section class="sheet gallery">
+  <div class="sheet-h">
+    <h2 class="big">Art</h2>
+    <p>The studio grew out of film and video art. Works by founder and director Recep Akar, a video artist since 1998, have been shown in more than 50 countries.</p>
+  </div>
+
+  <figure class="work hero">
+    <div class="frame" style="aspect-ratio:1920/1036"><video muted loop playsinline autoplay preload="metadata" src="media/art_crowd.mp4"></video></div>
+    <figcaption>
+      <div class="label"><h3>Crowd</h3><span>Experimental film</span></div>
+      <ul class="awards">
+        <li><b>Best Experimental Film</b><span>İzmir Short Film Festival</span></li>
+        <li><b>Best Experimental Film</b><span>Moscow Short Film Festival</span></li>
+        <li><b>Best Experimental Film</b><span>Independent Shorts Awards</span></li>
+        <li><b>Best Director</b><span>Focus International Film Festival</span></li>
+      </ul>
+    </figcaption>
+  </figure>
+
+  <div class="pair">
+    <figure class="work wide">
+      <div class="frame" style="aspect-ratio:16/9"><video muted loop playsinline autoplay preload="metadata" src="media/art_edge.mp4"></video></div>
+      <figcaption><div class="label"><h3>The Edge</h3><span>Dance film</span></div></figcaption>
+    </figure>
+  </div>
+
+  <a class="btn more" href="https://vimeo.com/recepakar" target="_blank" rel="noopener">More work by Recep Akar →</a>
+</section>
+
+<span class="mark" id="clients" data-name="Clients"></span>
+<section class="sheet">
+  <div class="sheet-h"><h2 class="big">Clients</h2></div>
+  <ul class="clients" id="clientList"></ul>
+</section>
+
+<span class="mark" id="studio" data-name="Studio"></span>
+<section class="sheet studio">
+  <div class="eyebrow">Studio</div>
+  <h2 class="studio-lead">Fresh ideas,<br><em>since 2004.</em></h2>
+  <p class="studio-copy">Twenty years in, we still start every project the same way: looking for the thing no one has seen yet. A studio raised on cinema, using whatever tools the idea demands.</p>
+  <div class="onset" aria-label="On set">
+    <div class="onset-h"><b>On set</b><span>Behind the camera</span></div>
+    <div class="reel" id="onsetReel"></div>
+  </div>
+</section>
+
+<span class="mark" id="contact" data-name="Contact"></span>
+<section class="sheet">
+  <div class="sheet-h"><h2 class="big">Contact</h2></div>
+  <div class="contact">
+    <div>
+      <div class="k">New projects</div>
+      <a class="mail" href="mailto:info@trideacreative.com">info@trideacreative.com</a>
+      <p><a href="tel:+902165534735">+90 216 553 47 35</a></p>
+    </div>
+    <div>
+      <div class="k">Studio</div>
+      <p>Acıbadem Mh. Cerrah Saliha Sk. 23/1<br>Üsküdar, Istanbul</p>
+      <p class="small" style="margin-top:14px">Berlin: c/o Baskan, Lietzenburger Str. 107, 10707</p>
+    </div>
+    <div>
+      <div class="k">Follow</div>
+      <p><a href="https://www.instagram.com/trideacreative">Instagram</a></p>
+      <p><a href="https://vimeo.com/trideacreative">Vimeo</a></p>
+      <p><a href="https://www.youtube.com/@trideacreative">YouTube</a></p>
+      <p><a href="https://www.linkedin.com/company/trideacreative">LinkedIn</a></p>
+    </div>
+  </div>
+  <img class="sign" src="media/tridea-logo.svg" alt="Tridea Creative Media">
+</section>
+</main>
+
+<div class="tl" aria-hidden="true">
+  <span class="tc" id="tc">00:00:00:00</span>
+  <div class="track" id="track"><div class="head" id="head"></div></div>
+  <span class="name" id="tlName">Opening</span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---- CONTENT: add a work = add one line. c1/c2 are placeholder footage colours (r,g,b 0..1). ---- */
+var SERIES = [
+  {id:'luxury', title:'The Codes of Luxury', meta:['Documentary series','4 episodes','Istanbul Airport','2026'], url:'https://www.instagram.com/reel/DgP5YfEtaMX/', video:'media/luxury.mp4', c1:[.92,.66,.26], c2:[.10,.06,.03]},
+  {id:'runway', title:'Runway: Fashion on Air', meta:['Documentary series','Istanbul Airport','2026'], url:'https://www.instagram.com/reel/DcIlokFtbX5/', video:'media/runway.mp4', c1:[.90,.24,.52], c2:[.06,.05,.16]},
+  {id:'on-duty', title:'On Duty', meta:['Documentary series','Istanbul Airport','2026'], url:'https://www.instagram.com/reel/DXghjbYDQyl/', video:'media/onduty.mp4', c1:[.28,.66,.88], c2:[.03,.07,.10]},
+  {id:'scent', title:'Journey of the Scent', meta:['Documentary series','6 episodes','Istanbul Airport','2026'], url:'https://www.instagram.com/reel/DVdn3oajdCl/', video:'media/scent.mp4', c1:[.66,.80,.30], c2:[.10,.06,.02]}
+];
+var FILMS = [
+  {title:'Runway 09', meta:'Documentary film · Istanbul Airport · 2026', video:'media/runway09.mp4', t1:'#14283a', t2:'#2a2414'},
+  {title:'1915 Çanakkale Bridge', meta:'Corporate film · Maurer · 2022', video:'media/maurer.mp4', t1:'#3a1612', t2:'#122434'},
+  {title:'Açık Koltuk', meta:'YouTube series · Turknet · 2026', url:'https://www.instagram.com/reel/DViUQb4jSuk/', video:'media/koltuk.mp4', pos:'50% 30%', t1:'#3b2414', t2:'#13262e'},
+  {title:'Valentine’s Day Campaign', meta:'Campaign film · Turknet · 2026', url:'https://www.instagram.com/reel/DUs4FRpjUtq/', video:'media/vday.mp4', t1:'#47161c', t2:'#231426'},
+  {title:'Ferrero', meta:'Corporate film · Ferrero', video:'media/ferrero.mp4', t1:'#3a2512', t2:'#1e1a12'},
+  {title:'Under the Same Sun', meta:'Documentary · State Polyphonic Choir', video:'media/dck.mp4', t1:'#14203a', t2:'#2a1e14'}
+];
+var AI = [
+  {title:'FRC Sponsorship Film', meta:'AI-assisted film · Turknet · 2025', url:'https://www.instagram.com/reel/DIdm7NitwM_/', t1:'#14283a', t2:'#2c1438'},
+  {title:'TokenFlex', meta:'AI sales film', tag:'To confirm', t1:'#122c2a', t2:'#1a1a34'}
+];
+var CLIENTS = [
+  {name:'Istanbul Airport', logo:'iga', ar:1.0},
+  {name:'İGA Pass', logo:'igapass', ar:2.97},
+  {name:'Ferrero', logo:'ferrero', ar:6.56},
+  {name:'Turknet', logo:'turknet', ar:4.35},
+  {name:'Unifree', logo:'unifree', ar:0.96},
+  {name:'TokenFlex', logo:'tokenflex', ar:2.85},
+  {name:'Hopi', logo:'hopi', ar:1.9},
+  {name:'Arte', logo:'arte', ar:3.83},
+  {name:'Coca-Cola', logo:'cocacola', ar:1.69},
+  {name:'Nike', logo:'nike', ar:1.83},
+  {name:'Unilever', logo:'unilever', ar:0.91},
+  {name:'L’Oréal', logo:'loreal', ar:4.87},
+  {name:'Novartis', logo:'novartis', ar:4.97},
+  {name:'Migros', logo:'migros', ar:4.62},
+  {name:'Türkiye İş Bankası', logo:'isbankasi', ar:3.03},
+  {name:'beIN Connect', logo:'bein', ar:3.14},
+  {name:'EY', logo:'ey', ar:0.88},
+  {name:'DuPont', logo:'dupont', ar:2.48},
+  {name:'Bioderma', logo:'bioderma', ar:3.74},
+  {name:'Hayat', logo:'hayat', ar:0.86},
+  {name:'Filli Boya', logo:'filliboya', ar:1.3},
+  {name:'İpragaz', logo:'ipragaz', ar:5.98},
+  {name:'Maurer', logo:'maurer', ar:3.78},
+  {name:'Sigma', logo:'sigma', ar:6.46},
+  {name:'Sumi Agro', logo:'sumiagro', ar:1.0},
+  {name:'TEDx', logo:'tedx', ar:3.18},
+  {name:'Tüyap', logo:'tuyap', ar:3.2}
+];
+
+/* ---- render DOM ---- */
+function pad(n){return (n<10?'0':'')+n}
+var stage = document.getElementById('stage'), view = document.getElementById('view'),
+    blocksEl = document.getElementById('blocks'), now = document.getElementById('nowShowing');
+SERIES.forEach(function(s,i){
+  blocksEl.insertAdjacentHTML('beforeend',
+    '<div class="block" data-b="'+(i+1)+'" style="opacity:0;visibility:hidden"><div class="main">'+
+      '<div class="eyebrow">Now showing</div>'+
+      '<h2 class="big">'+s.title+'</h2>'+
+      '<div class="meta">'+s.meta.map(function(m){return '<span>'+m+'</span>'}).join('')+'</div>'+
+    '</div><div><a class="btn" href="'+s.url+'">Watch trailer →</a></div></div>');
+  stage.insertAdjacentHTML('afterbegin',
+    (i===0?'<span class="mark" id="series" data-skip="1" data-stop="1"></span>':'')+
+    '<span class="mark" id="'+s.id+'" data-name="'+s.title+'" data-stop="'+(i+1)+'"></span>');
+  now.insertAdjacentHTML('beforeend','<a href="#'+s.id+'"><span>'+s.title+'</span></a>');
+});
+function cards(list, el){
+  el = document.getElementById(el);
+  list.forEach(function(w){
+    var inner = '<div class="thumb'+(w.portrait?' portrait':'')+'" style="--t1:'+w.t1+';--t2:'+w.t2+'">'+(w.video?'<video muted loop playsinline autoplay preload="metadata"'+(w.pos?' style="object-position:'+w.pos+'"':'')+' src="'+w.video+'"></video>':'')+'</div>'+
+      (w.tag?'<span class="tag">'+w.tag+'</span>':'')+'<h3>'+w.title+'</h3><div class="m">'+w.meta+'</div>';
+    el.insertAdjacentHTML('beforeend', w.url ? '<a class="card" href="'+w.url+'">'+inner+'</a>' : '<div class="card">'+inner+'</div>');
+  });
+}
+cards(FILMS,'filmGrid');
+window.addEventListener('pointerdown', function(){ [].slice.call(document.querySelectorAll('.thumb video, .frame video, .phone video')).forEach(function(v){ if (v.paused){ var p = v.play(); if (p && p.catch) p.catch(function(){}); } }); }, {passive:true});
+document.getElementById('clientList').innerHTML = CLIENTS.map(function(c){
+  if (!c.logo) return '<li class="txt"><span>'+c.name+'</span></li>';
+  var k = Math.sqrt(c.ar);
+  return '<li><img loading="lazy" alt="'+c.name+'" src="media/logos/'+c.logo+'.png" style="width:calc(var(--lb)*'+k.toFixed(3)+');aspect-ratio:'+c.ar+'"></li>';
+}).join('');
+var blocks = [].slice.call(document.querySelectorAll('.block'));
+
+/* ---- scroll model ---- */
+var N = SERIES.length + 1;            // stops: opening + each series
+var SEG_VH = 1.7, DWELL = 0.24, LEAVE = 0.3;
+var seg = 1, sTarget = 0, sCur = 0;
+var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function lerp(a,b,t){return a+(b-a)*t}
+function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t)}
+function eio(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+function eo(t){return 1-Math.pow(1-t,3)}
+
+var track = document.getElementById('track'), head = document.getElementById('head'),
+    tc = document.getElementById('tc'), tlName = document.getElementById('tlName'),
+    marks = [], FPS = 25, RUNTIME = 75;
+function maxScroll(){return Math.max(1, document.documentElement.scrollHeight - window.innerHeight)}
+function layout(){
+  seg = window.innerHeight * SEG_VH;
+  stage.style.minHeight = (seg*(N-1) + window.innerHeight) + 'px';
+  [].slice.call(stage.querySelectorAll('.mark')).forEach(function(m){ m.style.top = (+m.getAttribute('data-stop')*seg)+'px'; });
+  marks = [].slice.call(document.querySelectorAll('.mark')).filter(function(m){return !m.getAttribute('data-skip')}).map(function(m){
+    return {top:m.getBoundingClientRect().top + window.scrollY, name:m.getAttribute('data-name')};
+  }).sort(function(a,b){return a.top-b.top});
+  [].slice.call(track.querySelectorAll('.tick')).forEach(function(t){t.remove()});
+  var mx = maxScroll();
+  marks.forEach(function(m){
+    var t = document.createElement('div'); t.className='tick';
+    t.style.left = Math.min(100, m.top/mx*100)+'%'; track.appendChild(t);
+  });
+  if (window.__resizeGL) window.__resizeGL();
+  onScroll();
+}
+function onScroll(){
+  var y = window.scrollY, p = clamp(y/maxScroll(),0,1);
+  sTarget = clamp(y/seg, 0, N-1);
+  head.style.transform = 'translateX('+(p*track.clientWidth)+'px)';
+  var f = Math.round(p*RUNTIME*FPS), s = Math.floor(f/FPS);
+  tc.textContent = '00:'+pad(Math.floor(s/60))+':'+pad(s%60)+':'+pad(f%FPS);
+  var cur = marks[0];
+  for (var i=0;i<marks.length;i++){ if (marks[i].top <= y + window.innerHeight*0.4) cur = marks[i]; }
+  if (cur) tlName.textContent = cur.name;
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+window.addEventListener('resize', layout);
+window.addEventListener('load', layout);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+
+/* where are we: stop k, travel t (0 while dwelling), push (0..1 during dwell) */
+function where(s){
+  if (s >= N-1) return {k:N-1, t:0, push:0};
+  var k = Math.floor(s), f = s-k;
+  if (f < DWELL) return {k:k, t:0, push:f/DWELL};
+  return {k:k, t:(f-DWELL)/(1-DWELL), push:1};
+}
+function presence(j, w){
+  if (j === w.k) return w.t === 0 ? 1 : 1 - smooth(w.t/(LEAVE*0.7));
+  if (j === w.k+1) return smooth((w.t-0.82)/0.18);
+  return 0;
+}
+function paintBlocks(w){
+  blocks.forEach(function(b,j){
+    var pr = presence(j,w), dir = j === w.k ? -1 : 1;
+    b.style.opacity = pr.toFixed(3);
+    b.style.visibility = pr < 0.02 ? 'hidden' : 'visible';
+    b.style.pointerEvents = pr > 0.6 ? 'auto' : 'none';
+    b.style.transform = 'translateY('+((1-pr)*36*dir).toFixed(1)+'px)';
+    var h = b.querySelector('.big'); if (h) h.style.letterSpacing = (0.005 + (1-pr)*0.22).toFixed(3)+'em';
+  });
+}
+
+/* ---- WebGL tunnel ---- */
+(function(){
+  var canvas = document.getElementById('gl');
+  if (!window.THREE) { fallbackLoop(); return; }
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true, powerPreference:'high-performance'}); }
+  catch(e){ canvas.style.display='none'; fallbackLoop(); return; }
+  var small = Math.min(window.innerWidth, window.innerHeight) < 700;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, small?1.5:2));
+  renderer.setClearColor(0x050505, 1);
+  var scene = new THREE.Scene();
+  var FOV = 50, camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 800);
+  var W = 32, H = 18, D = 110, dh = 20, yOff = 0;
+  var OFF = [[0,0],[8,2.5],[-7,-3],[7,-2],[-8,3],[6,2],[-6,-2]];
+
+  var VERT = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }';
+  var FRAG = [
+  'precision highp float;',
+  'uniform float uTime,uDissolve,uRipple,uFade,uHas; uniform sampler2D uTex; uniform vec2 uMouse; uniform vec3 uC1,uC2,uAccent; varying vec2 vUv;',
+  'float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }',
+  'float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);',
+  '  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y); }',
+  'float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<OCT;i++){ s+=a*noise(p); p=p*2.03+vec2(11.3,7.7); a*=.5; } return s; }',
+  'void main(){',
+  '  vec2 uv=vUv;',
+  '  float d=distance(uv,uMouse);',
+  '  uv+=normalize(uv-uMouse+vec2(1e-4))*sin(d*38.-uTime*6.)*0.014*uRipple*exp(-d*5.);',
+  '  vec2 w=vec2(fbm(uv*3.+uTime*.15),fbm(uv*3.+7.3-uTime*.12))-.5;',
+  '  uv+=w*(mix(0.03,0.003,uHas)+0.42*uDissolve);',
+  '  vec2 q=uv*vec2(1.78,1.)*1.5;',
+  '  float f=fbm(q+vec2(uTime*.06,0.)+fbm(q*1.7-uTime*.04));',
+  '  vec3 col=mix(uC2,uC1,smoothstep(.28,.78,f));',
+  '  col+=pow(f,5.)*1.6*uC1;',
+  '  float vig=smoothstep(1.05,.25,distance(vUv,vec2(.5)));',
+  '  col=mix(col,texture2D(uTex,clamp(uv,0.,1.)).rgb,uHas);',
+  '  col*=mix(mix(.35,.62,uHas),1.,vig);',
+  '  float n=fbm(vUv*vec2(3.2,1.8)*1.4+uTime*.05);',
+  '  float th=uDissolve*1.25-.12;',
+  '  float a=smoothstep(th-.05,th+.05,n);',
+  '  float edge=(1.-smoothstep(th+.02,th+.16,n))*a*step(.001,uDissolve);',
+  '  col=col*uFade+uAccent*edge*1.6;',
+  '  gl_FragColor=vec4(col,a);',
+  '}'].join('\n');
+
+  var mats = [];
+  function mat(c1,c2){
+    var m = new THREE.ShaderMaterial({
+      vertexShader:VERT, fragmentShader:FRAG, transparent:true, depthWrite:false, side:THREE.DoubleSide,
+      defines:{OCT: small?3:5},
+      uniforms:{uTex:{value:null},uHas:{value:0},uTime:{value:0},uDissolve:{value:0},uRipple:{value:0},uFade:{value:1},uMouse:{value:new THREE.Vector2(.5,.5)},
+        uC1:{value:new THREE.Vector3(c1[0],c1[1],c1[2])},uC2:{value:new THREE.Vector3(c2[0],c2[1],c2[2])},
+        uAccent:{value:new THREE.Vector3(1,.35,.17)}}
+    });
+    mats.push(m); return m;
+  }
+  var geo = new THREE.PlaneGeometry(W,H);
+  var defs = [{c1:[.95,.52,.26],c2:[.05,.07,.11],video:'media/opening.mp4'}].concat(SERIES);
+  /* real footage: one muted looping <video> per work, shared by its screens */
+  var vids = {}, pending = [];
+  function vid(src){
+    if (!src) return null; if (vids[src]) return vids[src];
+    var v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true;
+    v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.preload = 'auto'; v.src = src;
+    var tex = new THREE.VideoTexture(v); tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+    var en = {v:v, tex:tex, ready:false};
+    v.addEventListener('playing', function(){ en.ready = true; });
+    var pr = v.play(); if (pr && pr.catch) pr.catch(function(){ pending.push(v); });
+    return vids[src] = en;
+  }
+  function kick(){ pending.splice(0).forEach(function(v){ var p = v.play(); if (p && p.catch) p.catch(function(){}); }); }
+  ['pointerdown','touchend','keydown'].forEach(function(ev){ window.addEventListener(ev, kick, {passive:true}); });
+  var phEl = document.querySelector('.ph');
+  var S = defs.map(function(d,i){
+    var o = OFF[i % OFF.length], mesh = new THREE.Mesh(geo, mat(d.c1,d.c2)); mesh.userData.vid = vid(d.video);
+    mesh.position.set(o[0],o[1],-i*D); scene.add(mesh);
+    return {x:o[0],y:o[1],z:-i*D,mesh:mesh};
+  });
+
+  /* satellites: smaller screens drifting past in the dark */
+  var sats = [], sgeo = new THREE.PlaneGeometry(10,5.625), pool = defs.map(function(d){return d}), rnd = mulberry(7);
+  function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  var nSat = small ? 10 : 22;
+  for (var i=0;i<nSat;i++){
+    var d = pool[Math.floor(rnd()*pool.length)], ang = rnd()*Math.PI*2, rad = 22 + rnd()*22;
+    var z = -(8 + rnd()*((N-1)*D - 16)), m = new THREE.Mesh(sgeo, mat(d.c1,d.c2));
+    m.position.set(Math.cos(ang)*rad, Math.sin(ang)*rad*0.55, z);
+    m.rotation.set((rnd()-.5)*.3, -Math.cos(ang)*0.7, (rnd()-.5)*.25);
+    m.userData.t0 = rnd()*50; m.userData.vid = vid(d.video);
+    scene.add(m); sats.push(m);
+  }
+  /* dust */
+  var nP = small ? 500 : 1400, pos = new Float32Array(nP*3);
+  for (i=0;i<nP;i++){ pos[i*3]=(rnd()-.5)*110; pos[i*3+1]=(rnd()-.5)*60; pos[i*3+2]=30-rnd()*((N-1)*D+70); }
+  var pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  scene.add(new THREE.Points(pg, new THREE.PointsMaterial({color:0xF2EFE9,size:0.14,transparent:true,opacity:0.55,sizeAttenuation:true,depthWrite:false})));
+
+  function resize(){
+    var w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
+    renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix();
+    var tv = Math.tan(FOV*Math.PI/360);
+    if (camera.aspect < 0.8){
+      /* portrait: show the whole 16:9 frame as a wide band in the upper half instead of cropping it to a sliver */
+      dh = W/(2*tv*camera.aspect) / 1.12;
+      yOff = 0.17 * 2*dh*tv;
+    } else {
+      dh = Math.min(H/(2*tv), W/(2*tv*camera.aspect)) * 0.9;
+      yOff = 0;
+    }
+  }
+  window.__resizeGL = resize;
+
+  /* pointer ripple on the screen you are in */
+  var ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), rip = 0, curK = 0;
+  view.addEventListener('pointermove', function(e){
+    var r = view.getBoundingClientRect();
+    ndc.set((e.clientX-r.left)/r.width*2-1, -((e.clientY-r.top)/r.height*2-1));
+    ray.setFromCamera(ndc, camera);
+    var hit = ray.intersectObject(S[curK].mesh)[0];
+    if (hit && hit.uv){ S[curK].mesh.material.uniforms.uMouse.value.copy(hit.uv); rip = 1; }
+  }, {passive:true});
+
+  var look = new THREE.Vector3(), running = true, t0 = performance.now();
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(en){ running = en[0].isIntersecting; }).observe(stage);
+
+  function frame(now){
+    requestAnimationFrame(frame);
+    if (!running) return;
+    var time = reduce ? 0 : (now - t0)/1000;
+    sCur = reduce ? sTarget : sCur + (sTarget - sCur)*0.085;
+    if (Math.abs(sTarget - sCur) < 0.0004) sCur = sTarget;
+    var w = where(sCur), A = S[w.k], B = S[Math.min(w.k+1, N-1)], x, y, z, lx, ly;
+    curK = w.k;
+    if (w.t === 0){ x=A.x; y=A.y; z=A.z + dh*(1 - 0.07*w.push); lx=x; ly=y; }
+    else if (w.t < LEAVE){ var u=w.t/LEAVE; x=A.x; y=A.y; z=A.z + lerp(dh*0.93, -2, u*u); lx=x; ly=y; }
+    else { var v=(w.t-LEAVE)/(1-LEAVE), e=eio(v), el=eo(Math.min(1,v*1.7));
+      x=lerp(A.x,B.x,e); y=lerp(A.y,B.y,e); z=lerp(A.z-2, B.z+dh, e); lx=lerp(A.x,B.x,el); ly=lerp(A.y,B.y,el); }
+    y -= yOff; ly -= yOff;
+    camera.position.set(x,y,z);
+    look.set(lx,ly,z-34); camera.lookAt(look);
+    camera.rotation.z += (lx-x)*0.014 + Math.sin(time*0.25)*0.004;
+
+    rip *= 0.955;
+    S.forEach(function(s,j){
+      var un = s.mesh.material.uniforms, dist = z - s.z, dis = 0;
+      if (j < w.k) dis = 1; else if (j === w.k && w.t > 0) dis = smooth(w.t/LEAVE);
+      s.mesh.visible = dis < 0.995 && dist > -1;
+      var ve = s.mesh.userData.vid; if (ve && ve.ready){ un.uTex.value = ve.tex; un.uHas.value = 1; }
+      un.uTime.value = time; un.uDissolve.value = dis;
+      un.uRipple.value = j === w.k ? rip : 0;
+      un.uFade.value = dist < dh*1.3 ? 1 : Math.exp(-(dist - dh*1.3)*0.012);
+    });
+    sats.forEach(function(m){
+      var dist = z - m.position.z, un = m.material.uniforms;
+      m.visible = dist > 0.5 && dist < 220;
+      var ve = m.userData.vid; if (ve && ve.ready){ un.uTex.value = ve.tex; un.uHas.value = 1; }
+      un.uTime.value = time + m.userData.t0;
+      un.uFade.value = Math.exp(-Math.max(0,dist)*0.02) * smooth(dist/8) * 0.85;
+    });
+    if (phEl){ var cv = S[w.k].mesh.userData.vid; phEl.style.opacity = (cv && cv.ready) ? 0 : 1; }
+    paintBlocks(w);
+    renderer.render(scene, camera);
+  }
+  resize(); requestAnimationFrame(frame);
+})();
+
+/* no WebGL: still switch the titles with scroll */
+function fallbackLoop(){
+  (function f(){ requestAnimationFrame(f); sCur = sTarget; paintBlocks(where(sCur)); })();
+}
+layout();
+
+// on set strip
+(function(){var A=["Lighting a shot in a mine tunnel", "Director at the monitor", "Jib shot on a cliff edge", "Macro shot over a hazelnut line", "Workshop lit by a single beam", "Rope-access crew under a roof", "Rehearsal in a glass hall", "Reflector in a hazelnut orchard", "Light beams on an empty stage", "Talk-show set", "Jib in a hangar", "Recording sound on location", "Night shoot on a basketball court", "Night street shoot with a car", "Slate for The Codes of Luxury"];var r=document.getElementById('onsetReel');if(!r)return;var h='';for(var k=0;k<2;k++)for(var i=0;i<A.length;i++){var n=(i<9?'0':'')+(i+1);h+='<img loading="lazy" src="media/onset/'+n+'.jpg" alt="'+(k?'':A[i])+'"'+(k?' aria-hidden="true"':'')+'>';}r.innerHTML=h;})();
+</script>
+</body>
+</html>
