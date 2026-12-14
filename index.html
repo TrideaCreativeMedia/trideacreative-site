@@ -98,9 +98,9 @@ h1.big{font-size:clamp(60px,13vw,196px)}
 .sheet-h p{max-width:44ch;color:#CFCAC1}
 .grid{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:36px 24px}
 .card{display:flex;flex-direction:column;gap:12px;min-width:0}
-.thumb{aspect-ratio:16/9;border:1px solid var(--line);background:radial-gradient(60% 55% at 28% 38%,var(--t1) 0,transparent 70%),radial-gradient(55% 60% at 78% 68%,var(--t2) 0,transparent 70%),#0d0c0b}
+.thumb{aspect-ratio:16/9;position:relative;overflow:hidden;border:1px solid var(--line);background:radial-gradient(60% 55% at 28% 38%,var(--t1) 0,transparent 70%),radial-gradient(55% 60% at 78% 68%,var(--t2) 0,transparent 70%),#0d0c0b}
 .thumb.portrait{aspect-ratio:4/5}
-.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .card h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:28px;line-height:1.02;letter-spacing:.01em}
 .card .m{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 a.card:hover h3{color:var(--accent)}
