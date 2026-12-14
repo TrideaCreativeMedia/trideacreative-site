@@ -222,7 +222,7 @@ a.card:hover h3{color:var(--accent)}
     <p>Vertical stories for the feed: product moments, service films and social series, shot and cut for the phone.</p>
     <ul class="reels-for"><li>İGA Pass</li><li>Unifree Duty Free</li></ul>
   </div>
-  <div class="phone"><video muted loop playsinline autoplay preload="metadata" src="media/reels.mp4"></video></div>
+  <div class="phone"><video muted loop playsinline preload="none" class="lazyv" poster="media/posters/reels.jpg" src="media/reels.mp4"></video></div>
 </section>
 
 <span class="mark" id="art" data-name="Art"></span>
@@ -233,7 +233,7 @@ a.card:hover h3{color:var(--accent)}
   </div>
 
   <figure class="work hero">
-    <div class="frame" style="aspect-ratio:1920/1036"><video muted loop playsinline autoplay preload="metadata" src="media/art_crowd.mp4"></video></div>
+    <div class="frame" style="aspect-ratio:1920/1036"><video muted loop playsinline preload="none" class="lazyv" poster="media/posters/art_crowd.jpg" src="media/art_crowd.mp4"></video></div>
     <figcaption>
       <div class="label"><h3>Crowd</h3><span>Experimental film</span></div>
       <ul class="awards">
@@ -247,7 +247,7 @@ a.card:hover h3{color:var(--accent)}
 
   <div class="pair">
     <figure class="work wide">
-      <div class="frame" style="aspect-ratio:16/9"><video muted loop playsinline autoplay preload="metadata" src="media/art_edge.mp4"></video></div>
+      <div class="frame" style="aspect-ratio:16/9"><video muted loop playsinline preload="none" class="lazyv" poster="media/posters/art_edge.jpg" src="media/art_edge.mp4"></video></div>
       <figcaption><div class="label"><h3>The Edge</h3><span>Dance film</span></div></figcaption>
     </figure>
   </div>
@@ -374,7 +374,7 @@ SERIES.forEach(function(s,i){
 function cards(list, el){
   el = document.getElementById(el);
   list.forEach(function(w){
-    var inner = '<div class="thumb'+(w.portrait?' portrait':'')+'" style="--t1:'+w.t1+';--t2:'+w.t2+'">'+(w.video?'<video muted loop playsinline autoplay preload="metadata"'+(w.pos?' style="object-position:'+w.pos+'"':'')+' src="'+w.video+'"></video>':'')+'</div>'+
+    var inner = '<div class="thumb'+(w.portrait?' portrait':'')+'" style="--t1:'+w.t1+';--t2:'+w.t2+'">'+(w.video?'<video muted loop playsinline preload="none" class="lazyv" poster="'+w.video.replace('media/','media/posters/').replace('.mp4','.jpg')+'"'+(w.pos?' style="object-position:'+w.pos+'"':'')+' src="'+w.video+'"></video>':'')+'</div>'+
       (w.tag?'<span class="tag">'+w.tag+'</span>':'')+'<h3>'+w.title+'</h3><div class="m">'+w.meta+'</div>';
     el.insertAdjacentHTML('beforeend', w.url ? '<a class="card" href="'+w.url+'">'+inner+'</a>' : '<div class="card">'+inner+'</div>');
   });
@@ -630,6 +630,19 @@ layout();
 
 // on set strip
 (function(){var A=["Lighting a shot in a mine tunnel", "Director at the monitor", "Jib shot on a cliff edge", "Macro shot over a hazelnut line", "Workshop lit by a single beam", "Rope-access crew under a roof", "Rehearsal in a glass hall", "Reflector in a hazelnut orchard", "Light beams on an empty stage", "Talk-show set", "Jib in a hangar", "Recording sound on location", "Night shoot on a basketball court", "Night street shoot with a car", "Slate for The Codes of Luxury"];var r=document.getElementById('onsetReel');if(!r)return;var h='';for(var k=0;k<2;k++)for(var i=0;i<A.length;i++){var n=(i<9?'0':'')+(i+1);h+='<img loading="lazy" src="media/onset/'+n+'.jpg" alt="'+(k?'':A[i])+'"'+(k?' aria-hidden="true"':'')+'>';}r.innerHTML=h;})();
+</script>
+<script>
+(function(){
+  function play(v){ if(v.preload!=='auto'){v.preload='auto';} var p=v.play(); if(p&&p.catch)p.catch(function(){}); }
+  function watch(){
+    var vs=document.querySelectorAll('video.lazyv:not([data-w])');
+    if(!('IntersectionObserver' in window)){ vs.forEach(function(v){v.setAttribute('data-w','');play(v);}); return; }
+    var io=watch.io||(watch.io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) play(e.target); else e.target.pause(); }); },{rootMargin:'200px 0px'}));
+    vs.forEach(function(v){ v.setAttribute('data-w',''); io.observe(v); });
+  }
+  window.addEventListener('load',watch); setTimeout(watch,1500);
+  ['pointerdown','touchend'].forEach(function(ev){ window.addEventListener(ev,function(){ document.querySelectorAll('video.lazyv[data-w]').forEach(function(v){ var r=v.getBoundingClientRect(); if(r.bottom>0&&r.top<innerHeight&&v.paused) play(v); }); },{passive:true}); });
+})();
 </script>
 </body>
 </html>
